@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CryptoCalc Pro — Free Crypto & Investment Calculators</title>
+<meta name="description" content="Free professional crypto and investment calculators. Compound interest, DCA, profit/loss, position sizing — all in one place.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #050810;
+    --surface: #0d1117;
+    --card: #111722;
+    --border: #1e2a3a;
+    --accent: #00e5ff;
+    --accent2: #7c3aed;
+    --green: #00ff88;
+    --red: #ff4444;
+    --amber: #ffc107;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --mono: 'Space Mono', monospace;
+    --sans: 'Syne', sans-serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Grid background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,229,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,229,255,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* HEADER */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(5,8,16,0.9);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 60px;
+  }
+
+  .logo {
+    font-family: var(--mono);
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: 0.05em;
+  }
+  .logo span { color: var(--text); }
+
+  nav { display: flex; gap: 1.5rem; align-items: center; }
+  nav a {
+    font-size: 0.8rem;
+    color: var(--muted);
+    text-decoration: none;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    transition: color 0.2s;
+  }
+  nav a:hover { color: var(--accent); }
+
+  .bmc-btn {
+    background: var(--amber);
+    color: #000;
+    padding: 0.35rem 0.9rem;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-decoration: none;
+    letter-spacing: 0.05em;
+    transition: opacity 0.2s;
+  }
+  .bmc-btn:hover { opacity: 0.85; }
+
+  /* HERO */
+  .hero {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    padding: 5rem 2rem 3rem;
+  }
+
+  .hero-tag {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    padding: 0.25rem 0.75rem;
+    border-radius: 2px;
+    letter-spacing: 0.15em;
+    margin-bottom: 1.5rem;
+    animation: fadeDown 0.6s ease both;
+  }
+
+  h1 {
+    font-size: clamp(2.2rem, 5vw, 4rem);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    animation: fadeDown 0.6s 0.1s ease both;
+  }
+  h1 em {
+    font-style: normal;
+    color: var(--accent);
+  }
+
+  .hero p {
+    margin-top: 1rem;
+    color: var(--muted);
+    font-size: 1.05rem;
+    max-width: 540px;
+    margin-inline: auto;
+    animation: fadeDown 0.6s 0.2s ease both;
+  }
+
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* TABS */
+  .tabs-wrapper {
+    position: relative;
+    z-index: 1;
+    max-width: 960px;
+    margin: 2rem auto 0;
+    padding: 0 1.5rem;
+  }
+
+  .tabs {
+    display: flex;
+    gap: 0.5rem;
+    overflow-x: auto;
+    padding-bottom: 0.5rem;
+    scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+
+  .tab-btn {
+    flex-shrink: 0;
+    padding: 0.5rem 1.2rem;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    border-radius: 3px;
+    transition: all 0.2s;
+  }
+  .tab-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .tab-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #000;
+    font-weight: 700;
+  }
+
+  /* PANELS */
+  .panel { display: none; animation: fadeIn 0.3s ease; }
+  .panel.active { display: block; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* MAIN LAYOUT */
+  .main {
+    position: relative;
+    z-index: 1;
+    max-width: 960px;
+    margin: 1.5rem auto 0;
+    padding: 0 1.5rem 4rem;
+    display: grid;
+    grid-template-columns: 1fr 300px;
+    gap: 1.5rem;
+    align-items: start;
+  }
+
+  @media (max-width: 740px) {
+    .main { grid-template-columns: 1fr; }
+    nav .bmc-btn { display: none; }
+  }
+
+  /* CALCULATOR CARD */
+  .calc-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 2rem;
+  }
+
+  .calc-card h2 {
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-bottom: 0.25rem;
+    letter-spacing: -0.01em;
+  }
+  .calc-card .subtitle {
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-bottom: 1.75rem;
+    font-family: var(--mono);
+  }
+
+  .field-group {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+  .field-group.single { grid-template-columns: 1fr; }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+  label {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    font-family: var(--mono);
+  }
+  input, select {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 0.65rem 0.85rem;
+    border-radius: 4px;
+    font-family: var(--mono);
+    font-size: 0.9rem;
+    outline: none;
+    transition: border-color 0.2s;
+    width: 100%;
+  }
+  input:focus, select:focus { border-color: var(--accent); }
+  select option { background: var(--surface); }
+
+  .calc-btn {
+    width: 100%;
+    margin-top: 1.25rem;
+    padding: 0.85rem;
+    background: var(--accent);
+    color: #000;
+    border: none;
+    border-radius: 4px;
+    font-family: var(--mono);
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.1s;
+  }
+  .calc-btn:hover { opacity: 0.9; }
+  .calc-btn:active { transform: scale(0.99); }
+
+  /* RESULTS */
+  .results {
+    margin-top: 1.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+    display: none;
+  }
+  .results.show { display: block; }
+
+  .result-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 0.75rem;
+  }
+
+  .result-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 1rem;
+  }
+  .result-box .r-label {
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+    font-family: var(--mono);
+    margin-bottom: 0.4rem;
+  }
+  .result-box .r-value {
+    font-family: var(--mono);
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .result-box .r-value.positive { color: var(--green); }
+  .result-box .r-value.negative { color: var(--red); }
+  .result-box .r-value.neutral { color: var(--accent); }
+
+  .insight {
+    margin-top: 1rem;
+    padding: 0.85rem 1rem;
+    background: rgba(0,229,255,0.06);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 4px 4px 0;
+    font-size: 0.82rem;
+    color: var(--text);
+    line-height: 1.6;
+  }
+
+  /* SIDEBAR */
+  .sidebar { display: flex; flex-direction: column; gap: 1rem; }
+
+  .sidebar-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.25rem;
+  }
+  .sidebar-card h3 {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+    font-family: var(--mono);
+    margin-bottom: 1rem;
+  }
+
+  /* AFFILIATE CARDS */
+  .aff-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    margin-bottom: 0.6rem;
+    text-decoration: none;
+    color: var(--text);
+    transition: border-color 0.2s, transform 0.15s;
+  }
+  .aff-item:last-child { margin-bottom: 0; }
+  .aff-item:hover { border-color: var(--accent); transform: translateX(2px); }
+
+  .aff-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    flex-shrink: 0;
+  }
+
+  .aff-info { flex: 1; }
+  .aff-name {
+    font-size: 0.82rem;
+    font-weight: 700;
+    margin-bottom: 0.1rem;
+  }
+  .aff-desc {
+    font-size: 0.7rem;
+    color: var(--muted);
+    font-family: var(--mono);
+  }
+  .aff-bonus {
+    font-size: 0.65rem;
+    color: var(--green);
+    font-family: var(--mono);
+    font-weight: 700;
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  /* TIPS */
+  .tip-item {
+    display: flex;
+    gap: 0.6rem;
+    margin-bottom: 0.8rem;
+    font-size: 0.8rem;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+  .tip-item:last-child { margin-bottom: 0; }
+  .tip-num {
+    color: var(--accent);
+    font-family: var(--mono);
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  /* AD PLACEHOLDER */
+  .ad-slot {
+    background: var(--surface);
+    border: 1px dashed var(--border);
+    border-radius: 5px;
+    height: 100px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.3rem;
+    color: var(--muted);
+  }
+  .ad-slot span { font-size: 0.65rem; font-family: var(--mono); letter-spacing: 0.1em; text-transform: uppercase; }
+  .ad-slot strong { font-size: 0.8rem; }
+
+  /* FOOTER */
+  footer {
+    position: relative;
+    z-index: 1;
+    border-top: 1px solid var(--border);
+    padding: 2rem;
+    text-align: center;
+    font-size: 0.75rem;
+    color: var(--muted);
+    font-family: var(--mono);
+    line-height: 2;
+  }
+  footer a { color: var(--accent); text-decoration: none; }
+
+  /* TICKER */
+  .ticker-bar {
+    position: relative;
+    z-index: 1;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    overflow: hidden;
+    height: 32px;
+    display: flex;
+    align-items: center;
+  }
+  .ticker-label {
+    background: var(--accent);
+    color: #000;
+    padding: 0 0.75rem;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    flex-shrink: 0;
+  }
+  .ticker-track {
+    display: flex;
+    gap: 3rem;
+    animation: ticker 35s linear infinite;
+    padding-left: 2rem;
+    white-space: nowrap;
+  }
+  .ticker-item {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    display: flex;
+    gap: 0.5rem;
+  }
+  .ticker-item .sym { color: var(--accent); font-weight: 700; }
+  .ticker-item .up { color: var(--green); }
+  .ticker-item .dn { color: var(--red); }
+
+  @keyframes ticker {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+
+  /* DCA TABLE */
+  .dca-table-wrap { margin-top: 1rem; max-height: 260px; overflow-y: auto; border-radius: 4px; border: 1px solid var(--border); }
+  .dca-table { width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: 0.72rem; }
+  .dca-table th {
+    background: var(--surface);
+    padding: 0.5rem 0.75rem;
+    text-align: left;
+    color: var(--muted);
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+  }
+  .dca-table td {
+    padding: 0.5rem 0.75rem;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+  }
+  .dca-table tr:last-child td { border-bottom: none; }
+  .dca-table tr:nth-child(even) td { background: rgba(255,255,255,0.02); }
+  .dca-table td.pos { color: var(--green); }
+  .dca-table td.neg { color: var(--red); }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">CRYPTO<span>CALC</span> PRO</div>
+  <nav>
+    <a href="#compound">Compound</a>
+    <a href="#profit">P&L</a>
+    <a href="#dca">DCA</a>
+    <a href="#position">Risk</a>
+    <!-- REPLACE href with your Buy Me a Coffee link -->
+    <a class="bmc-btn" href="https://buymeacoffee.com/YOURUSERNAME" target="_blank">☕ Support</a>
+  </nav>
+</header>
+
+<!-- TICKER -->
+<div class="ticker-bar">
+  <div class="ticker-label">LIVE</div>
+  <div style="overflow:hidden;flex:1">
+    <div class="ticker-track" id="ticker">
+      <span class="ticker-item"><span class="sym">BTC</span> $67,420 <span class="up">▲2.4%</span></span>
+      <span class="ticker-item"><span class="sym">ETH</span> $3,521 <span class="up">▲1.8%</span></span>
+      <span class="ticker-item"><span class="sym">SOL</span> $182 <span class="dn">▼0.6%</span></span>
+      <span class="ticker-item"><span class="sym">BNB</span> $608 <span class="up">▲3.1%</span></span>
+      <span class="ticker-item"><span class="sym">XRP</span> $0.62 <span class="dn">▼1.2%</span></span>
+      <span class="ticker-item"><span class="sym">ADA</span> $0.48 <span class="up">▲0.9%</span></span>
+      <span class="ticker-item"><span class="sym">DOGE</span> $0.18 <span class="up">▲5.7%</span></span>
+      <span class="ticker-item"><span class="sym">AVAX</span> $41 <span class="dn">▼0.3%</span></span>
+      <!-- Duplicate for seamless loop -->
+      <span class="ticker-item"><span class="sym">BTC</span> $67,420 <span class="up">▲2.4%</span></span>
+      <span class="ticker-item"><span class="sym">ETH</span> $3,521 <span class="up">▲1.8%</span></span>
+      <span class="ticker-item"><span class="sym">SOL</span> $182 <span class="dn">▼0.6%</span></span>
+      <span class="ticker-item"><span class="sym">BNB</span> $608 <span class="up">▲3.1%</span></span>
+      <span class="ticker-item"><span class="sym">XRP</span> $0.62 <span class="dn">▼1.2%</span></span>
+      <span class="ticker-item"><span class="sym">ADA</span> $0.48 <span class="up">▲0.9%</span></span>
+      <span class="ticker-item"><span class="sym">DOGE</span> $0.18 <span class="up">▲5.7%</span></span>
+      <span class="ticker-item"><span class="sym">AVAX</span> $41 <span class="dn">▼0.3%</span></span>
+    </div>
+  </div>
+</div>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-tag">// FREE PROFESSIONAL TOOLS</div>
+  <h1>Smarter <em>Crypto</em><br>& Investment Math</h1>
+  <p>Compound interest, DCA, profit/loss, position sizing — calculate everything you need to invest with confidence.</p>
+</section>
+
+<!-- TABS -->
+<div class="tabs-wrapper">
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('compound', this)">Compound Interest</button>
+    <button class="tab-btn" onclick="switchTab('profit', this)">Crypto P&L</button>
+    <button class="tab-btn" onclick="switchTab('dca', this)">DCA Calculator</button>
+    <button class="tab-btn" onclick="switchTab('position', this)">Position Sizing</button>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+  <div>
+
+    <!-- ===== COMPOUND INTEREST ===== -->
+    <div class="panel active" id="panel-compound">
+      <div class="calc-card">
+        <h2>Compound Interest Calculator</h2>
+        <div class="subtitle">// See how your money grows over time</div>
+
+        <div class="field-group">
+          <div class="field">
+            <label>Initial Investment ($)</label>
+            <input type="number" id="ci-principal" value="1000" min="0">
+          </div>
+          <div class="field">
+            <label>Monthly Contribution ($)</label>
+            <input type="number" id="ci-monthly" value="200" min="0">
+          </div>
+        </div>
+        <div class="field-group">
+          <div class="field">
+            <label>Annual Return (%)</label>
+            <input type="number" id="ci-rate" value="10" step="0.1">
+          </div>
+          <div class="field">
+            <label>Time Period (Years)</label>
+            <input type="number" id="ci-years" value="10" min="1" max="50">
+          </div>
+        </div>
+        <div class="field-group">
+          <div class="field">
+            <label>Compound Frequency</label>
+            <select id="ci-freq">
+              <option value="12">Monthly</option>
+              <option value="4">Quarterly</option>
+              <option value="1">Annually</option>
+              <option value="365">Daily</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Tax Rate on Gains (%)</label>
+            <input type="number" id="ci-tax" value="20" min="0" max="100">
+          </div>
+        </div>
+
+        <button class="calc-btn" onclick="calcCompound()">CALCULATE GROWTH →</button>
+
+        <div class="results" id="ci-results">
+          <div class="result-grid">
+            <div class="result-box"><div class="r-label">Final Balance</div><div class="r-value neutral" id="ci-final">—</div></div>
+            <div class="result-box"><div class="r-label">Total Invested</div><div class="r-value" id="ci-invested">—</div></div>
+            <div class="result-box"><div class="r-label">Interest Earned</div><div class="r-value positive" id="ci-interest">—</div></div>
+            <div class="result-box"><div class="r-label">After-Tax Gain</div><div class="r-value positive" id="ci-aftertax">—</div></div>
+          </div>
+          <div class="insight" id="ci-insight"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== CRYPTO P&L ===== -->
+    <div class="panel" id="panel-profit">
+      <div class="calc-card">
+        <h2>Crypto Profit / Loss Calculator</h2>
+        <div class="subtitle">// Know your exact gains before you sell</div>
+
+        <div class="field-group">
+          <div class="field">
+            <label>Coin / Token</label>
+            <select id="pl-coin">
+              <option>BTC</option><option>ETH</option><option>SOL</option>
+              <option>BNB</option><option>XRP</option><option>ADA</option>
+              <option>DOGE</option><option>Other</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Investment Amount ($)</label>
+            <input type="number" id="pl-investment" value="5000" min="0">
+          </div>
+        </div>
+        <div class="field-group">
+          <div class="field">
+            <label>Buy Price (per coin $)</label>
+            <input type="number" id="pl-buy" value="30000" min="0">
+          </div>
+          <div class="field">
+            <label>Current / Sell Price ($)</label>
+            <input type="number" id="pl-sell" value="67000" min="0">
+          </div>
+        </div>
+        <div class="field-group">
+          <div class="field">
+            <label>Exchange Fee (%)</label>
+            <input type="number" id="pl-fee" value="0.5" step="0.1" min="0">
+          </div>
+          <div class="field">
+            <label>Capital Gains Tax (%)</label>
+            <input type="number" id="pl-tax" value="20" min="0" max="100">
+          </div>
+        </div>
+
+        <button class="calc-btn" onclick="calcPL()">CALCULATE P&L →</button>
+
+        <div class="results" id="pl-results">
+          <div class="result-grid">
+            <div class="result-box"><div class="r-label">Coins Bought</div><div class="r-value neutral" id="pl-coins">—</div></div>
+            <div class="result-box"><div class="r-label">Gross Profit</div><div class="r-value" id="pl-gross">—</div></div>
+            <div class="result-box"><div class="r-label">Net Profit</div><div class="r-value" id="pl-net">—</div></div>
+            <div class="result-box"><div class="r-label">ROI</div><div class="r-value" id="pl-roi">—</div></div>
+          </div>
+          <div class="insight" id="pl-insight"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== DCA ===== -->
+    <div class="panel" id="panel-dca">
+      <div class="calc-card">
+        <h2>Dollar Cost Averaging (DCA)</h2>
+        <div class="subtitle">// The #1 strategy for building wealth over time</div>
+
+        <div class="field-group">
+          <div class="field">
+            <label>Monthly Investment ($)</label>
+            <input type="number" id="dca-monthly" value="300" min="1">
+          </div>
+          <div class="field">
+            <label>Duration (Months)</label>
+            <input type="number" id="dca-months" value="24" min="1" max="360">
+          </div>
+        </div>
+        <div class="field-group">
+          <div class="field">
+            <label>Starting Price ($)</label>
+            <input type="number" id="dca-start" value="30000" min="0.01">
+          </div>
+          <div class="field">
+            <label>Expected Monthly Growth (%)</label>
+            <input type="number" id="dca-growth" value="3" step="0.1">
+          </div>
+        </div>
+
+        <button class="calc-btn" onclick="calcDCA()">SIMULATE DCA →</button>
+
+        <div class="results" id="dca-results">
+          <div class="result-grid">
+            <div class="result-box"><div class="r-label">Total Invested</div><div class="r-value neutral" id="dca-total">—</div></div>
+            <div class="result-box"><div class="r-label">Portfolio Value</div><div class="r-value positive" id="dca-value">—</div></div>
+            <div class="result-box"><div class="r-label">Total Gain</div><div class="r-value positive" id="dca-gain">—</div></div>
+            <div class="result-box"><div class="r-label">Avg Buy Price</div><div class="r-value neutral" id="dca-avg">—</div></div>
+          </div>
+          <div class="dca-table-wrap"><table class="dca-table" id="dca-table">
+            <thead><tr><th>Month</th><th>Price</th><th>Coins Bought</th><th>Total Coins</th><th>Portfolio Value</th><th>Gain</th></tr></thead>
+            <tbody id="dca-tbody"></tbody>
+          </table></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== POSITION SIZING ===== -->
+    <div class="panel" id="panel-position">
+      <div class="calc-card">
+        <h2>Position Size & Risk Calculator</h2>
+        <div class="subtitle">// Never risk more than you can afford to lose</div>
+
+        <div class="field-group">
+          <div class="field">
+            <label>Total Portfolio ($)</label>
+            <input type="number" id="ps-portfolio" value="10000" min="0">
+          </div>
+          <div class="field">
+            <label>Risk Per Trade (%)</label>
+            <input type="number" id="ps-risk" value="2" step="0.1" min="0.1" max="100">
+          </div>
+        </div>
+        <div class="field-group">
+          <div class="field">
+            <label>Entry Price ($)</label>
+            <input type="number" id="ps-entry" value="67000" min="0">
+          </div>
+          <div class="field">
+            <label>Stop Loss Price ($)</label>
+            <input type="number" id="ps-stop" value="63000" min="0">
+          </div>
+        </div>
+        <div class="field-group">
+          <div class="field">
+            <label>Target Price ($)</label>
+            <input type="number" id="ps-target" value="80000" min="0">
+          </div>
+          <div class="field">
+            <label>Leverage (1x = no leverage)</label>
+            <input type="number" id="ps-leverage" value="1" min="1" max="100">
+          </div>
+        </div>
+
+        <button class="calc-btn" onclick="calcPosition()">CALCULATE POSITION →</button>
+
+        <div class="results" id="ps-results">
+          <div class="result-grid">
+            <div class="result-box"><div class="r-label">Position Size</div><div class="r-value neutral" id="ps-size">—</div></div>
+            <div class="result-box"><div class="r-label">Risk Amount ($)</div><div class="r-value negative" id="ps-riskamt">—</div></div>
+            <div class="result-box"><div class="r-label">R:R Ratio</div><div class="r-value positive" id="ps-rr">—</div></div>
+            <div class="result-box"><div class="r-label">Max Profit</div><div class="r-value positive" id="ps-profit">—</div></div>
+          </div>
+          <div class="insight" id="ps-insight"></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+
+    <!-- AdSense slot -->
+    <div class="ad-slot">
+      <strong>Advertisement</strong>
+      <span>Replace with Google AdSense code</span>
+    </div>
+
+    <!-- Affiliate links -->
+    <div class="sidebar-card">
+      <h3>// Recommended Exchanges</h3>
+
+      <!-- REPLACE href with your actual affiliate links -->
+      <a class="aff-item" href="https://coinbase.com/join/YOURCODE" target="_blank" rel="noopener">
+        <div class="aff-icon" style="background:#1652F0">🔵</div>
+        <div class="aff-info">
+          <div class="aff-name">Coinbase</div>
+          <div class="aff-desc">Best for beginners</div>
+        </div>
+        <div class="aff-bonus">+$10 BTC</div>
+      </a>
+
+      <a class="aff-item" href="https://kraken.com/?referral=YOURCODE" target="_blank" rel="noopener">
+        <div class="aff-icon" style="background:#5741D9">🟣</div>
+        <div class="aff-info">
+          <div class="aff-name">Kraken</div>
+          <div class="aff-desc">Lowest fees</div>
+        </div>
+        <div class="aff-bonus">Low fees</div>
+      </a>
+
+      <a class="aff-item" href="https://binance.com/en/register?ref=YOURCODE" target="_blank" rel="noopener">
+        <div class="aff-icon" style="background:#F0B90B">🟡</div>
+        <div class="aff-info">
+          <div class="aff-name">Binance</div>
+          <div class="aff-desc">Most coins available</div>
+        </div>
+        <div class="aff-bonus">20% rebate</div>
+      </a>
+
+      <a class="aff-item" href="https://crypto.com/app/YOURCODE" target="_blank" rel="noopener">
+        <div class="aff-icon" style="background:#002D74">💙</div>
+        <div class="aff-info">
+          <div class="aff-name">Crypto.com</div>
+          <div class="aff-desc">Best crypto card</div>
+        </div>
+        <div class="aff-bonus">+$25</div>
+      </a>
+    </div>
+
+    <!-- Investing tips -->
+    <div class="sidebar-card">
+      <h3>// Quick Tips</h3>
+      <div class="tip-item"><span class="tip-num">01</span><span>Never invest more than you can afford to lose. Crypto is highly volatile.</span></div>
+      <div class="tip-item"><span class="tip-num">02</span><span>DCA beats timing the market 90% of the time for long-term investors.</span></div>
+      <div class="tip-item"><span class="tip-num">03</span><span>Keep at least 6 months of expenses in cash before investing.</span></div>
+      <div class="tip-item"><span class="tip-num">04</span><span>Use hardware wallets (Ledger/Trezor) for holdings over $5,000.</span></div>
+    </div>
+
+    <!-- Support -->
+    <div class="sidebar-card" style="text-align:center; padding:1.5rem 1.25rem;">
+      <div style="font-size:2rem; margin-bottom:0.5rem">☕</div>
+      <div style="font-size:0.85rem; font-weight:700; margin-bottom:0.3rem">Like these tools?</div>
+      <div style="font-size:0.75rem; color:var(--muted); margin-bottom:1rem; font-family:var(--mono)">Support keeps them free & updated</div>
+      <!-- REPLACE href with your Buy Me a Coffee link -->
+      <a href="https://buymeacoffee.com/YOURUSERNAME" target="_blank" style="display:block; background:var(--amber); color:#000; padding:0.65rem; border-radius:4px; text-decoration:none; font-family:var(--mono); font-size:0.78rem; font-weight:700; letter-spacing:0.08em; transition:opacity 0.2s;" onmouseover="this.style.opacity=0.85" onmouseout="this.style.opacity=1">BUY ME A COFFEE →</a>
+    </div>
+
+    <!-- AdSense slot 2 -->
+    <div class="ad-slot">
+      <strong>Advertisement</strong>
+      <span>Replace with Google AdSense code</span>
+    </div>
+
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div>CryptoCalc Pro — Free crypto & investment calculators</div>
+  <div style="margin-top:0.5rem">
+    <a href="#">About</a> · <a href="#">Disclaimer</a> · <a href="#">Privacy</a> · <a href="https://buymeacoffee.com/YOURUSERNAME">Support ☕</a>
+  </div>
+  <div style="margin-top:0.5rem">⚠ Not financial advice. All calculations are estimates for educational purposes only.</div>
+</footer>
+
+<script>
+// --- TAB SWITCHING ---
+function switchTab(id, btn) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('panel-' + id).classList.add('active');
+  btn.classList.add('active');
+}
+
+// --- FORMATTING ---
+const fmt = n => '$' + Number(n).toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
+const fmtN = n => Number(n).toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:6});
+const pct = n => (n >= 0 ? '+' : '') + n.toFixed(2) + '%';
+
+// ===== COMPOUND INTEREST =====
+function calcCompound() {
+  const P = +document.getElementById('ci-principal').value;
+  const M = +document.getElementById('ci-monthly').value;
+  const r = +document.getElementById('ci-rate').value / 100;
+  const t = +document.getElementById('ci-years').value;
+  const n = +document.getElementById('ci-freq').value;
+  const tax = +document.getElementById('ci-tax').value / 100;
+
+  let balance = P;
+  const rPerPeriod = r / n;
+  const periods = n * t;
+
+  for (let i = 0; i < periods; i++) {
+    balance = balance * (1 + rPerPeriod) + M / (n / 12);
+  }
+
+  // Simplified: just use monthly contribution * 12 * years
+  const totalInvested = P + M * 12 * t;
+  const interest = balance - totalInvested;
+  const afterTax = balance - (interest * tax);
+
+  document.getElementById('ci-final').textContent = fmt(balance);
+  document.getElementById('ci-invested').textContent = fmt(totalInvested);
+  document.getElementById('ci-interest').textContent = fmt(interest);
+  document.getElementById('ci-aftertax').textContent = fmt(afterTax);
+
+  const multiplier = (balance / totalInvested).toFixed(2);
+  document.getElementById('ci-insight').textContent =
+    `Your ${fmt(totalInvested)} investment grows to ${fmt(balance)} — a ${multiplier}× multiplier over ${t} years. ` +
+    `After estimated ${(tax*100).toFixed(0)}% capital gains tax, you keep ${fmt(afterTax)}. ` +
+    `The power of compounding generated ${fmt(interest)} in interest — ${((interest/totalInvested)*100).toFixed(0)}% of your final balance.`;
+
+  document.getElementById('ci-results').classList.add('show');
+}
+
+// ===== CRYPTO P&L =====
+function calcPL() {
+  const investment = +document.getElementById('pl-investment').value;
+  const buyPrice = +document.getElementById('pl-buy').value;
+  const sellPrice = +document.getElementById('pl-sell').value;
+  const fee = +document.getElementById('pl-fee').value / 100;
+  const tax = +document.getElementById('pl-tax').value / 100;
+  const coin = document.getElementById('pl-coin').value;
+
+  const coins = (investment * (1 - fee)) / buyPrice;
+  const saleProceeds = coins * sellPrice * (1 - fee);
+  const grossProfit = saleProceeds - investment;
+  const taxOwed = Math.max(0, grossProfit * tax);
+  const netProfit = grossProfit - taxOwed;
+  const roi = (grossProfit / investment) * 100;
+
+  const grossEl = document.getElementById('pl-gross');
+  const netEl = document.getElementById('pl-net');
+  const roiEl = document.getElementById('pl-roi');
+
+  grossEl.textContent = fmt(grossProfit);
+  grossEl.className = 'r-value ' + (grossProfit >= 0 ? 'positive' : 'negative');
+  netEl.textContent = fmt(netProfit);
+  netEl.className = 'r-value ' + (netProfit >= 0 ? 'positive' : 'negative');
+  roiEl.textContent = pct(roi);
+  roiEl.className = 'r-value ' + (roi >= 0 ? 'positive' : 'negative');
+  document.getElementById('pl-coins').textContent = fmtN(coins) + ' ' + coin;
+
+  const dir = grossProfit >= 0 ? 'profit' : 'loss';
+  document.getElementById('pl-insight').textContent =
+    `You bought ${fmtN(coins)} ${coin} at ${fmt(buyPrice)}. ` +
+    `Selling at ${fmt(sellPrice)} gives a gross ${dir} of ${fmt(Math.abs(grossProfit))}. ` +
+    (grossProfit > 0 ? `After ${(tax*100).toFixed(0)}% capital gains tax (~${fmt(taxOwed)}), your net profit is ${fmt(netProfit)}.` : '');
+
+  document.getElementById('pl-results').classList.add('show');
+}
+
+// ===== DCA =====
+function calcDCA() {
+  const monthly = +document.getElementById('dca-monthly').value;
+  const months = +document.getElementById('dca-months').value;
+  const startPrice = +document.getElementById('dca-start').value;
+  const growthRate = +document.getElementById('dca-growth').value / 100;
+
+  let totalCoins = 0;
+  let totalInvested = 0;
+  let price = startPrice;
+  const tbody = document.getElementById('dca-tbody');
+  tbody.innerHTML = '';
+
+  for (let m = 1; m <= months; m++) {
+    price = m === 1 ? startPrice : price * (1 + growthRate);
+    const coins = monthly / price;
+    totalCoins += coins;
+    totalInvested += monthly;
+    const portfolioValue = totalCoins * price;
+    const gain = portfolioValue - totalInvested;
+    const gainPct = (gain / totalInvested) * 100;
+
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${m}</td>
+      <td>${fmt(price)}</td>
+      <td>${coins.toFixed(6)}</td>
+      <td>${totalCoins.toFixed(6)}</td>
+      <td>${fmt(portfolioValue)}</td>
+      <td class="${gain >= 0 ? 'pos' : 'neg'}">${gain >= 0 ? '+' : ''}${fmt(gain)} (${gainPct.toFixed(1)}%)</td>
+    `;
+    tbody.appendChild(tr);
+  }
+
+  const finalValue = totalCoins * price;
+  const totalGain = finalValue - totalInvested;
+  const avgPrice = totalInvested / totalCoins;
+
+  document.getElementById('dca-total').textContent = fmt(totalInvested);
+  document.getElementById('dca-value').textContent = fmt(finalValue);
+  document.getElementById('dca-gain').textContent = fmt(totalGain);
+  document.getElementById('dca-avg').textContent = fmt(avgPrice);
+
+  document.getElementById('dca-results').classList.add('show');
+}
+
+// ===== POSITION SIZING =====
+function calcPosition() {
+  const portfolio = +document.getElementById('ps-portfolio').value;
+  const riskPct = +document.getElementById('ps-risk').value / 100;
+  const entry = +document.getElementById('ps-entry').value;
+  const stop = +document.getElementById('ps-stop').value;
+  const target = +document.getElementById('ps-target').value;
+  const leverage = +document.getElementById('ps-leverage').value;
+
+  const riskAmount = portfolio * riskPct;
+  const stopDist = Math.abs(entry - stop);
+  const targetDist = Math.abs(target - entry);
+
+  if (stopDist === 0) { alert('Stop loss must differ from entry price.'); return; }
+
+  const coinsRisk = riskAmount / stopDist;
+  const positionSize = coinsRisk * entry / leverage;
+  const maxProfit = coinsRisk * targetDist;
+  const rr = targetDist / stopDist;
+
+  document.getElementById('ps-size').textContent = fmt(positionSize);
+  document.getElementById('ps-riskamt').textContent = fmt(riskAmount);
+  document.getElementById('ps-rr').textContent = rr.toFixed(2) + ':1';
+  document.getElementById('ps-profit').textContent = fmt(maxProfit);
+
+  const rrClass = rr >= 2 ? 'positive' : rr >= 1 ? 'neutral' : 'negative';
+  document.getElementById('ps-rr').className = 'r-value ' + rrClass;
+
+  let advice = '';
+  if (rr < 1) advice = '⚠ R:R below 1:1 — consider skipping this trade or adjusting your target.';
+  else if (rr < 2) advice = 'Acceptable trade, but professional traders prefer 2:1+ R:R ratios.';
+  else advice = '✓ Strong R:R ratio. This trade meets professional risk management standards.';
+
+  document.getElementById('ps-insight').textContent =
+    `Risk ${(riskPct*100).toFixed(1)}% of portfolio = ${fmt(riskAmount)} at risk. ` +
+    `Position size: ${fmt(positionSize)} (${leverage}x leverage). ` +
+    `R:R = ${rr.toFixed(2)}:1. ${advice}`;
+
+  document.getElementById('ps-results').classList.add('show');
+}
+
+// Auto-calculate on load
+window.addEventListener('load', () => {
+  calcCompound();
+});
+</script>
+</body>
+</html>
